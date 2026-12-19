@@ -17,6 +17,12 @@ jobs:
         with:
           gradle-version: 9.2.0
 
+      - name: Show json files
+        run: |
+          cat -A src/main/resources/fabric.mod.json
+          echo ------
+          cat -A src/main/resources/zenx.mixins.json
+
       - name: Build (retries on network errors)
         run: |
           for i in 1 2 3 4; do
