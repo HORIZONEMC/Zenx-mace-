@@ -20,24 +20,12 @@ import net.minecraft.world.RaycastContext;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Pearl catch: after you throw an Ender Pearl, the mod predicts the pearl's flight, predicts how a
- * Wind Charge burst would carry you, and throws the Wind Charge at the tick where your flight path
- * meets the pearl's flight path.
- *
- *  - Vertical catch  : pearl thrown steeply upward. The charge is thrown straight down at your feet.
- *  - Horizontal catch: pearl thrown forward. The charge is thrown at the ground behind you so the
- *                      burst pushes you forward and up toward the pearl.
- *
- * The Wind Charge must be in the hotbar. Re-planned every tick, so it adapts to your movement,
- * the pearl's distance/height/angle and your ping.
- */
 public final class PearlCatch {
-    private static final int BURST_DELAY = 2;      // ticks for the charge to fly to the ground
-    private static final int MAX_PATH = 70;        // ticks of pearl flight to predict
-    private static final int MAX_WAIT = 45;        // furthest throw time considered (ticks)
-    private static final double BACK = 1.5;        // blocks behind you the horizontal burst is aimed at
-    private static final double ABORT_SCORE = 3.0; // give up when the best predicted miss is larger (blocks)
+    private static final int BURST_DELAY = 2;
+    private static final int MAX_PATH = 70;
+    private static final int MAX_WAIT = 45;
+    private static final double BACK = 1.5;
+    private static final double ABORT_SCORE = 3.0;
     private static final double MAX_GROUND_GAP = 3.5;
 
     private static int handledId = -1;
@@ -75,7 +63,7 @@ public final class PearlCatch {
                 activeId = -1;
                 return;
             }
-            resync(pearl.getPos());
+            resync(pearl.getEntityPos());
         }
 
         if (elapsed < cfg.delayTicks()) {
@@ -99,12 +87,10 @@ public final class PearlCatch {
             activeId = -1;
             return;
         }
-        Vec3d aim = p.getPos().add(forward.multiply(-BACK));
+        Vec3d aim = p.getEntityPos().add(forward.multiply(-BACK));
         fire(mc, p, aim);
         activeId = -1;
     }
-
-    // ------------------------------------------------------------------ detection
 
     private static boolean detect(MinecraftClient mc, ClientPlayerEntity p, ClientWorld w) {
         if (mc.currentScreen != null) {
@@ -124,7 +110,7 @@ public final class PearlCatch {
         if (speed < 0.1) {
             return false;
         }
-        buildPath(w, p, pearl.getPos(), vel);
+        buildPath(w, p, pearl.getEntityPos(), vel);
         if (path.size() < 3) {
             return false;
         }
@@ -153,13 +139,9 @@ public final class PearlCatch {
         if (entry == null) {
             return 0;
         }
-        // one-way latency in ticks (latency is a round trip in ms; 1 tick = 50 ms)
         return MathHelper.clamp(Math.round(entry.getLatency() / 100.0f), 0, 4);
     }
 
-    // ------------------------------------------------------------------ prediction
-
-    /** Vanilla thrown-projectile motion: move, drag 0.99, gravity 0.03, stop on block impact. */
     private static void buildPath(ClientWorld w, Entity owner, Vec3d pos, Vec3d vel) {
         path.clear();
         path.add(pos);
@@ -193,7 +175,6 @@ public final class PearlCatch {
         elapsed = best;
     }
 
-    /** Direction (unit) the burst pushes the player: from the burst point to the player's body centre. */
     private static Vec3d burstDirection() {
         if (vertical) {
             return new Vec3d(0.0, 1.0, 0.0);
@@ -201,13 +182,8 @@ public final class PearlCatch {
         return new Vec3d(forward.x * BACK, 0.9, forward.z * BACK).normalize();
     }
 
-    /**
-     * Returns the number of ticks from now at which the Wind Charge should be thrown for the closest
-     * predicted meeting with the pearl (0 = throw now), or -1 when nothing can be evaluated.
-     * score[0] receives the predicted miss distance in blocks.
-     */
     private static int bestDelay(ClientPlayerEntity p, double boost, int lag, double[] score) {
-        Vec3d feet = p.getPos();
+        Vec3d feet = p.getEntityPos();
         Vec3d vel = p.getVelocity();
         boolean onGround = p.isOnGround();
         double groundY = onGround ? feet.y : Double.NEGATIVE_INFINITY;
@@ -229,7 +205,6 @@ public final class PearlCatch {
         return best == Double.MAX_VALUE ? -1 : bestD;
     }
 
-    /** Smallest predicted distance between the player's body and the pearl after a burst at tick {@code burst}. */
     private static double simulate(Vec3d feet, Vec3d vel, boolean onGround, double groundY,
                                    int burst, int lag, double bx, double by, double bz) {
         double x = feet.x;
@@ -280,9 +255,6 @@ public final class PearlCatch {
         return best;
     }
 
-    // ------------------------------------------------------------------ action
-
-    /** Selects the Wind Charge, throws it at {@code aim} with the exact rotation, then restores slot and view. */
     private static void fire(MinecraftClient mc, ClientPlayerEntity p, Vec3d aim) {
         PlayerInventory inv = p.getInventory();
         int charge = Util.findHotbar(inv, s -> s.isOf(Items.WIND_CHARGE));
@@ -302,7 +274,6 @@ public final class PearlCatch {
         if (current != charge) {
             Util.selectSlot(p, charge);
         }
-        // The use packet carries yaw/pitch, so the server throws along this exact direction.
         p.setYaw(yaw);
         p.setPitch(pitch);
         mc.interactionManager.interactItem(p, Hand.MAIN_HAND);
