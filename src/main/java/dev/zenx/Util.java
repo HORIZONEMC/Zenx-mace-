@@ -49,7 +49,7 @@ final class Util {
 
     /** Distance from the entity's feet down to the first solid block (maxDist if none). */
     static double heightAboveGround(World world, Entity entity, double maxDist) {
-        Vec3d start = entity.getPos();
+                Vec3d start = entity.getEntityPos();
         Vec3d end = start.add(0.0, -maxDist, 0.0);
         BlockHitResult hit = world.raycast(new RaycastContext(
                 start, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, entity));
