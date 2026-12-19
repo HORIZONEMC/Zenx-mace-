@@ -17,23 +17,4 @@
     "java": ">=21",
     "fabric-api": "*"
   }
-}{
-  "schemaVersion": 1,
-  "id": "zenx",
-  "version": "${version}",
-  "name": "ZenX",
-  "description": "Pearl Catch, Spear Lunge and Auto Mace Smash.",
-  "authors": ["ZenX"],
-  "license": "MIT",
-  "environment": "client",
-  "entrypoints": {
-    "client": ["dev.zenx.ZenXClient"]
-  },
-  "mixins": ["zenx.mixins.json"],
-  "depends": {
-    "fabricloader": ">=0.18.0",
-    "minecraft": "~1.21.11",
-    "java": ">=21",
-    "fabric-api": "*"
-  }
 }
