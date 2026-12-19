@@ -7,8 +7,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -q zenx-mod.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -16,10 +14,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.0
-      - name: Build
-        working-directory: zenx-mod
-        run: gradle build --no-daemon --stacktrace
+      - run: gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: ZenX-mod
-          path: zenx-mod/build/libs/*.jar
+          path: build/libs/*.jar
